@@ -1,0 +1,46 @@
+# Face-crop preprocessing (Step 2). Crops go to paths.crops_store, QA to paths.output_root.
+defaults:
+  - base
+
+runtime:
+  device: ${oc.env:DFDET_DEVICE,cuda}    # cuda on Colab; cpu works but is slow
+
+preprocess:
+  # Manifests (in paths.manifests_root) to process, in order. FF++ train first: it matters most.
+  manifests:
+    - ffpp_c23_train
+    - ffpp_c23_val
+    - ffpp_c23_test
+    - ffpp_faceshifter_c23_test
+    - dfd_c23_test
+    - celebdf_v2_test
+  # Where raw videos live, by root key. Shards are stored as <crops_store>/<root key>/<rel_path>.npz.
+  roots:
+    ffpp: ${paths.ffpp_root}             # FF++ incl. FaceShifter and DFD
+    celebdf_v2: ${paths.celebdf_root}
+  dataset_root:                          # manifest `dataset` -> root key
+    ffpp: ffpp
+    ffpp_faceshifter: ffpp
+    dfd: ffpp
+    celebdf_v2: celebdf_v2
+
+  # Budget: ~9.1k videos x 32 crops x ~25 KB (224 px, q95) ~= 7 GB on Drive.
+  frames_per_video: 32                   # uniformly spread over the whole video
+  min_valid_frames: 8                    # fewer crops than this -> status too_few_frames (flagged)
+  crop:
+    size: 224
+    margin: 1.3                          # square side = margin x longer box side
+    jpeg_quality: 95
+  min_face_px: 32                        # ignore faces whose shorter box side is smaller
+
+  detector:
+    name: scrfd
+    params:
+      model_pack: buffalo_l              # SCRFD-10GF; non-commercial licence (Phase 1 only)
+      det_size: 640
+      det_thresh: 0.5
+
+  qa:
+    out_dir: ${paths.output_root}/qa/preprocess
+    crops_per_sheet: 36
+    seed: 0

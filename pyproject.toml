@@ -37,6 +37,7 @@ preprocess = [
     "pillow>=10.0",
 ]
 dev = [
+    "opencv-python-headless>=4.8", # preprocessing tests decode synthetic videos on CPU
     "pytest>=8.0",
     "ruff>=0.6",
 ]

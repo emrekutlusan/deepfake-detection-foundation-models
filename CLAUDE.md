@@ -50,7 +50,7 @@ and outputs persist on Google Drive (15 GB).
 |---|------|--------|
 | 0 | Scaffolding: package, config loader, CI, data-safety guards | done |
 | 1 | Manifests from official splits; leakage assertions | done (DFD/Celeb-DF run on Colab in Step 3) |
-| 2 | Preprocessing: frame sampling, SCRFD crops, per-video resumable shards, QA | |
+| 2 | Preprocessing: frame sampling, SCRFD crops, per-video resumable shards, QA | done (SCRFD itself first runs on Colab in Step 3) |
 | 3 | Colab preprocessing launcher (raw on /content, crops to Drive) | |
 | 4 | Dataset/loader: k frames per video per epoch, class-balanced sampler | |
 | 5 | Models: DINOv2 modes + Xception; trainable-param tests | |
@@ -72,6 +72,12 @@ and outputs persist on Google Drive (15 GB).
 - Celeb-DF labels come from folder names; the list file's convention is inferred and
   cross-checked. Expected: the official list uses 1 = real (not yet verified; the builder
   reports the detected convention when it runs on Colab).
+- Crops: one uncompressed `.npz` shard per video at `<crops_store>/<root key>/<rel_path>.npz`
+  (root key `ffpp` covers FF++, FaceShifter and DFD; `celebdf_v2`). JPEG bytes + offsets, boxes,
+  scores, landmarks, sampled indices, faces per frame, JSON `meta`; loads with
+  `allow_pickle=False`. Every processed video gets a shard with `status` ok / too_few_frames /
+  read_error (flagged, never dropped). Shards record a settings hash; a run refuses to mix
+  settings. 32 frames/video, min 8 valid, min face side 32 px; ~7 GB for all datasets.
 - `.gitignore` rules for data dirs must be anchored (`/data/`): `src/dfdet/data/` and
   `configs/data/` are code. `test_code_is_never_gitignored` enforces this.
 
