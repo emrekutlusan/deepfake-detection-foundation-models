@@ -93,3 +93,22 @@ def test_code_is_never_gitignored():
     )
     ignored = [f for f in res.stdout.decode("utf-8").split("\0") if f]
     assert not ignored, f"Source files are gitignored and would never be committed: {ignored}"
+
+
+def test_notebooks_have_no_outputs():
+    """Committed notebooks must be saved without outputs: outputs of the preprocessing
+    launcher contain dataset faces (contact sheets) and run logs."""
+    import json
+
+    notebooks = [f for f in _tracked_files() if f.endswith(".ipynb")]
+    bad = []
+    for f in notebooks:
+        nb = json.loads((REPO_ROOT / f).read_text(encoding="utf-8"))
+        for i, cell in enumerate(nb.get("cells", [])):
+            if cell.get("outputs") or cell.get("execution_count") is not None:
+                bad.append(f"{f} cell {i}: outputs / execution count")
+            if cell.get("attachments"):
+                bad.append(f"{f} cell {i}: embedded attachments")
+        if "widgets" in nb.get("metadata", {}):
+            bad.append(f"{f}: saved widget state")
+    assert not bad, "Clear all outputs before committing (Edit -> Clear all outputs): " + str(bad)

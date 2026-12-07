@@ -17,7 +17,15 @@ from dfdet.preprocess import shards as sh
 from dfdet.preprocess.frames import decode_jpeg
 
 GROUP = ["dataset", "split", "method"]
-COUNT_COLS = ["n_sampled", "n_decoded", "n_valid", "n_no_face", "n_multi_face"]
+COUNT_COLS = [
+    "n_sampled",
+    "n_decoded",
+    "n_valid",
+    "n_no_face",
+    "n_multi_face",
+    "n_tracked",
+    "n_track_fallback",
+]
 
 
 def collect_stats(
@@ -64,6 +72,8 @@ def summarize_stats(stats: pd.DataFrame) -> pd.DataFrame:
     dec = out["n_decoded"].where(out["n_decoded"] > 0)
     out["face_fail_rate"] = (out["n_no_face"] / dec).round(4)
     out["multi_face_rate"] = (out["n_multi_face"] / dec).round(4)
+    trk = out["n_tracked"].where(out["n_tracked"] > 0)
+    out["track_fallback_rate"] = (out["n_track_fallback"] / trk).round(4)
     out["flagged_rate"] = (
         (out[sh.STATUS_TOO_FEW] + out[sh.STATUS_READ_ERROR]) / out["videos"]
     ).round(4)
@@ -140,7 +150,9 @@ def write_report(
         "# Preprocessing QA",
         "",
         "Frame rates are over decoded frames. `face_fail_rate` = frames with no face kept;",
-        "`multi_face_rate` = frames where more than one face passed the filters (largest used).",
+        "`multi_face_rate` = frames where more than one face passed the filters.",
+        "`track_fallback_rate` = tracked frames (after a video's first face) where no face",
+        "overlapped the previous one enough, so the largest face was taken instead.",
         "`flagged` videos (too_few_frames, read_error) are kept with a status, not dropped.",
         "",
         "## Summary",

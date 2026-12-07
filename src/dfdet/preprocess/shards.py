@@ -49,6 +49,11 @@ def shard_path(crops_root: str | Path, root_key: str, rel_path: str) -> Path:
     return Path(crops_root) / root_key / rel.with_suffix(SUFFIX)
 
 
+def shard_key(root_key: str, rel_path: str) -> str:
+    """Store-relative POSIX key of a shard, e.g. ``ffpp/original_sequences/.../000.npz``."""
+    return shard_path(PurePosixPath(), root_key, rel_path).as_posix()
+
+
 @dataclass
 class Shard:
     meta: dict[str, Any]

@@ -33,7 +33,8 @@ train = [
 preprocess = [
     "opencv-python-headless>=4.8",
     "insightface>=0.7.3",
-    "onnxruntime>=1.17", # use onnxruntime-gpu on Colab (see notebooks)
+    "onnxruntime>=1.17", # the Colab notebook swaps this for onnxruntime-gpu
+    "gdown>=5.1",        # Celeb-DF v2 archive (file ID from a Colab Secret, never committed)
     "pillow>=10.0",
 ]
 dev = [

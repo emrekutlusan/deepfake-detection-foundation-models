@@ -51,7 +51,7 @@ and outputs persist on Google Drive (15 GB).
 | 0 | Scaffolding: package, config loader, CI, data-safety guards | done |
 | 1 | Manifests from official splits; leakage assertions | done (DFD/Celeb-DF run on Colab in Step 3) |
 | 2 | Preprocessing: frame sampling, SCRFD crops, per-video resumable shards, QA | done (SCRFD itself first runs on Colab in Step 3) |
-| 3 | Colab preprocessing launcher (raw on /content, crops to Drive) | |
+| 3 | Colab preprocessing launcher (raw on /content, crops to Drive) | code done; smoke run on Colab pending |
 | 4 | Dataset/loader: k frames per video per epoch, class-balanced sampler | |
 | 5 | Models: DINOv2 modes + Xception; trainable-param tests | |
 | 6 | Trainer: AMP, checkpoint/resume, early stopping, `train_or_load` + `.done` | |
@@ -78,6 +78,25 @@ and outputs persist on Google Drive (15 GB).
   `allow_pickle=False`. Every processed video gets a shard with `status` ok / too_few_frames /
   read_error (flagged, never dropped). Shards record a settings hash; a run refuses to mix
   settings. 32 frames/video, min 8 valid, min face side 32 px; ~7 GB for all datasets.
+- Face selection: largest face on a video's first frame with a face, then the face with the
+  highest IoU to the previous pick; below `face_selection.track_iou` (0.3) fall back to the
+  largest. Per shard `n_tracked` / `n_track_fallback`; QA reports `track_fallback_rate`.
+- SCRFD loads only `det_*.onnx` from the `buffalo_l` pack (FaceAnalysis would open a session per
+  model). It logs the onnxruntime providers actually used and warns loudly on CPU fallback.
+- Colab staged run (`scripts/preprocess_staged.py`, `notebooks/colab_preprocess.ipynb`): steps
+  ffpp_original → 4 methods → ffpp_FaceShifter (test only) → dfd → celebdf_v2. Shards are written
+  to `paths.crops_work` (/content) and copied to `paths.crops_store` (Drive) in batches of
+  `staged.sync_batch` (10); a shard counts as done only once it is in the Drive ledger
+  `<crops_store>/_ledger/<settings hash>.tsv` (no reliance on rename atomicity on the FUSE mount).
+  A full step leaves `<crops_store>/_steps/<hash>/<step>.json` and deletes its raw videos.
+  Smoke shards are real shards (reused by the full run); the partial smoke DFD manifest goes to
+  `<output_root>/smoke/manifests`. A store refuses crops made with other settings.
+- Download locations come only from Colab Secrets `FFPP_SCRIPT_URL`, `CELEBDF_FILE_ID`
+  (→ env `DFDET_FFPP_SCRIPT_URL`, `DFDET_CELEBDF_FILE_ID`). The FF++ script is saved under
+  `/content/raw/_tools` and its terms prompt is answered only if the user set `FFPP_TOS_ACCEPTED`.
+- Notebooks are committed without outputs (`test_notebooks_have_no_outputs`). The notebook is
+  ruff-formatted and linted like code. Scripts must not have "download" in their file name
+  (gitignored and rejected by the hygiene test).
 - `.gitignore` rules for data dirs must be anchored (`/data/`): `src/dfdet/data/` and
   `configs/data/` are code. `test_code_is_never_gitignored` enforces this.
 
@@ -91,6 +110,10 @@ and outputs persist on Google Drive (15 GB).
 .venv\Scripts\python scripts\build_manifests.py ffpp [--verify] [--paths colab]
 .venv\Scripts\python scripts\build_manifests.py dfd --paths colab      # needs raw data
 .venv\Scripts\python scripts\build_manifests.py celebdf --paths colab  # needs raw data
+python scripts/preprocess_staged.py smoke --paths colab --n 5 --tos-accepted   # Colab
+python scripts/preprocess_staged.py full --paths colab --tos-accepted          # Colab
+python scripts/preprocess_staged.py status --paths colab
+python scripts/preprocess.py qa --paths colab                                   # full QA report
 ```
 
 ## Layout

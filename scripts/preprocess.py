@@ -12,7 +12,6 @@ Shards made with different crop/detector settings are refused rather than mixed.
 from __future__ import annotations
 
 import argparse
-import json
 import logging
 import sys
 from pathlib import Path
@@ -21,20 +20,14 @@ from dfdet.config import default_configs_root, load_config, to_dict
 from dfdet.data.manifests import read_manifest
 from dfdet.preprocess import qa
 from dfdet.preprocess.detectors import build_detector
-from dfdet.preprocess.pipeline import CropSettings, run_manifest, settings_hash
+from dfdet.preprocess.pipeline import (
+    crop_settings_from_config,
+    record_settings,
+    run_manifest,
+    settings_hash,
+)
 
 DEFAULT_CONFIG = default_configs_root() / "data" / "preprocess.yaml"
-
-
-def crop_settings(p) -> CropSettings:
-    return CropSettings(
-        frames_per_video=p.frames_per_video,
-        min_valid_frames=p.min_valid_frames,
-        size=p.crop.size,
-        margin=p.crop.margin,
-        jpeg_quality=p.crop.jpeg_quality,
-        min_face_px=p.min_face_px,
-    )
 
 
 def load_manifests(cfg, names):
@@ -50,17 +43,11 @@ def load_manifests(cfg, names):
 
 def cmd_run(cfg, args) -> int:
     p = cfg.preprocess
-    settings = crop_settings(p)
+    settings = crop_settings_from_config(p)
     det_cfg = {"name": p.detector.name, **to_dict(p.detector.params)}
     sid = settings_hash(settings, det_cfg)
     crops_root = Path(cfg.paths.crops_store)
-    crops_root.mkdir(parents=True, exist_ok=True)
-    record = crops_root / f"settings_{sid}.json"
-    if not record.exists():
-        record.write_text(
-            json.dumps({"settings_hash": sid, "preprocess": to_dict(p)}, indent=2),
-            encoding="utf-8",
-        )
+    record_settings(crops_root, sid, to_dict(p))
 
     detector = build_detector(
         p.detector.name, {**to_dict(p.detector.params), "device": cfg.runtime.device}

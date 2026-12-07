@@ -88,6 +88,12 @@ the official access forms:
 Once access is granted, place the raw videos under `DFDET_RAW_ROOT`. Preprocessing extracts
 face crops into `DFDET_CROPS_STORE`. Both locations are outside version control.
 
+On Google Colab, [`notebooks/colab_preprocess.ipynb`](notebooks/colab_preprocess.ipynb) runs
+the whole preprocessing one dataset/method at a time (fetch to the VM disk, crop, copy crops to
+Drive, delete the raw videos). It reads the location of the FF++ download script and the
+Celeb-DF archive's Drive file ID from your **Colab Secrets** (`FFPP_SCRIPT_URL`,
+`CELEBDF_FILE_ID`), so no link ever enters the repository.
+
 ## Citations
 
 If you use this code, please also cite the datasets and methods it builds on:

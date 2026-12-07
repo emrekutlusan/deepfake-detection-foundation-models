@@ -32,6 +32,11 @@ preprocess:
     margin: 1.3                          # square side = margin x longer box side
     jpeg_quality: 95
   min_face_px: 32                        # ignore faces whose shorter box side is smaller
+  face_selection:
+    # First frame with a face: largest face. Later frames: the face with the highest IoU to the
+    # previously selected box; if that IoU is below track_iou, fall back to the largest face
+    # (counted per video as n_track_fallback and reported by QA as track_fallback_rate).
+    track_iou: 0.3
 
   detector:
     name: scrfd

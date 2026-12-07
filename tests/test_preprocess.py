@@ -14,7 +14,13 @@ from dfdet.config import default_configs_root, load_config  # noqa: E402
 from dfdet.data import manifests as mf  # noqa: E402
 from dfdet.preprocess import detectors, qa  # noqa: E402
 from dfdet.preprocess import shards as sh  # noqa: E402
-from dfdet.preprocess.detectors import Detection, FaceDetector, largest_face  # noqa: E402
+from dfdet.preprocess.detectors import (  # noqa: E402
+    Detection,
+    FaceDetector,
+    box_iou,
+    largest_face,
+    select_face,
+)
 from dfdet.preprocess.frames import (  # noqa: E402
     crop_face,
     decode_jpeg,
@@ -83,6 +89,43 @@ def test_largest_face_and_min_size():
     big = Detection((0, 0, 50, 40), 0.6)
     assert largest_face([small, big]) is big
     assert largest_face([small], min_size=20) is None
+
+
+def test_box_iou():
+    assert box_iou((0, 0, 10, 10), (0, 0, 10, 10)) == 1.0
+    assert box_iou((0, 0, 10, 10), (20, 20, 30, 30)) == 0.0
+    assert box_iou((0, 0, 10, 10), (5, 0, 15, 10)) == pytest.approx(50 / 150)
+
+
+def test_select_face_tracks_then_falls_back():
+    small = Detection((0, 0, 20, 20), 0.9)
+    big = Detection((100, 100, 160, 160), 0.9)
+    assert select_face([], None, 0.3) == (None, False)
+    assert select_face([small, big], None, 0.3) == (big, False)  # first frame: largest
+    # Tracking keeps the (smaller) face that overlaps the previous one.
+    assert select_face([small, big], (2, 1, 21, 20), 0.3) == (small, False)
+    # Nothing overlaps enough: largest face, and the fallback is reported.
+    assert select_face([small, big], (50, 50, 70, 70), 0.3) == (big, True)
+    assert select_face([small, big], (12, 0, 32, 20), 0.5) == (big, True)  # IoU 1/3 < 0.5
+
+
+def test_process_video_follows_one_face(tmp_path):
+    """Face A is largest at first; B later grows larger (largest-face would switch to B);
+    then A leaves the video (a jump), so selection must fall back to B and count it."""
+
+    def faces(i):
+        a, b = (90, 120, 35), (240, 120, 20 if i < 10 else 45)
+        return [b] if i >= 25 else [a, b]
+
+    path = write_video(tmp_path / "two.mp4", 30, faces)
+    shard = process_video(path, BlobFaceDetector(), SETTINGS)
+    centres = [(x1 + x2) / 2 for x1, _, x2, _ in shard.boxes]
+    late = [i >= 25 for i in shard.frame_idx]
+    assert sum(late) == 2 and len(shard) == 12
+    for c, is_late in zip(centres, late, strict=True):
+        assert abs(c - (240 if is_late else 90)) <= 4
+    assert shard.meta["n_tracked"] == 11
+    assert shard.meta["n_track_fallback"] == 1
 
 
 def test_blob_detector_satisfies_interface():

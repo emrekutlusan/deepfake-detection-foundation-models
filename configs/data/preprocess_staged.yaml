@@ -1,0 +1,21 @@
+# Staged preprocessing on Colab (Step 3): one dataset / FF++ method at a time.
+# Raw videos -> paths.raw_root (/content, ephemeral); shards -> paths.crops_work (/content),
+# copied in batches to paths.crops_store (Drive). Crop/detector settings: data/preprocess.
+# Download locations are NOT configured here: they come from Colab Secrets via env vars.
+defaults:
+  - data/manifests
+  - data/preprocess
+
+staged:
+  smoke_videos: 5                        # per step in smoke mode
+  sync_batch: 10                         # shards per Drive copy; a VM reset loses at most this many
+  min_free_gb: 20                        # refuse to fetch a step with less free raw disk
+  state_dir: ${paths.raw_root}/_state    # local "fetched" markers (lost with the VM, on purpose)
+  smoke_manifests_root: ${paths.output_root}/smoke/manifests   # partial (DFD) smoke manifests
+  smoke_qa_dir: ${paths.output_root}/qa/preprocess_smoke
+  ffpp:
+    script_path: ${paths.raw_root}/_tools/ffpp_fetch.py         # fetched from the secret URL
+    server: EU2                          # FF++ script mirror: EU, EU2 or CA
+  celebdf:
+    archive: ${paths.raw_root}/Celeb-DF-v2.zip
+    keep_archive: false                  # delete the zip after the full Celeb-DF step
