@@ -66,3 +66,30 @@ def test_no_dataset_links_in_tracked_text():
         if FORBIDDEN_TEXT.search(text):
             bad.append(f)
     assert not bad, f"Dataset download links must not be committed: {bad}"
+
+
+CODE_DIRS = ("src", "configs", "scripts", "tests", "notebooks", "service", ".github")
+CODE_SUFFIXES = {".py", ".yaml", ".yml", ".toml", ".ipynb", ".md", ".txt", ".cfg"}
+
+
+def test_code_is_never_gitignored():
+    """Over-broad ignore rules (e.g. an unanchored `data/`) must not hide source files."""
+    if shutil.which("git") is None or not (REPO_ROOT / ".git").exists():
+        pytest.skip("not a git checkout")
+    candidates = [
+        str(p.relative_to(REPO_ROOT).as_posix())
+        for d in CODE_DIRS
+        if (REPO_ROOT / d).is_dir()
+        for p in (REPO_ROOT / d).rglob("*")
+        if p.is_file()
+        and p.suffix in CODE_SUFFIXES
+        and not any(part == "__pycache__" or part.endswith(".egg-info") for part in p.parts)
+    ]
+    res = subprocess.run(
+        ["git", "check-ignore", "--no-index", "-z", "--stdin"],
+        cwd=REPO_ROOT,
+        input="\0".join(candidates).encode("utf-8"),
+        capture_output=True,
+    )
+    ignored = [f for f in res.stdout.decode("utf-8").split("\0") if f]
+    assert not ignored, f"Source files are gitignored and would never be committed: {ignored}"

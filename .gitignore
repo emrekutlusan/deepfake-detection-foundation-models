@@ -226,11 +226,11 @@ __marimo__/
 # Project-specific: dataset licences (FF++, DFD, Celeb-DF) are non-commercial
 # research only. Never commit data, derived frames/crops, download scripts or links.
 # ---------------------------------------------------------------------------
-data/
-outputs/
+/data/
+/outputs/
 /raw/
 /crops/
-wandb/
+/wandb/
 
 # media and derived data
 *.mp4

@@ -71,3 +71,16 @@ def test_repo_base_config_loads():
     expected = {"raw_root", "crops_store", "crops_work", "manifests_root", "output_root"}
     assert expected <= set(cfg.paths)
     assert cfg.tracking.wandb is False
+
+
+def test_paths_profile_swaps_before_resolving(tmp_path, monkeypatch):
+    for var in ("DFDET_RAW_ROOT", "DFDET_CACHE_ROOT", "DFDET_FFPP_ROOT"):
+        monkeypatch.delenv(var, raising=False)
+    exp = default_configs_root() / "data" / "manifests.yaml"
+    local = load_config(exp)
+    colab = load_config(exp, paths_profile="colab", overrides=["seed=2"])
+    assert local.paths.ffpp_root == "./data/raw/FaceForensics++"
+    assert colab.paths.ffpp_root == "/content/raw/FaceForensics++"
+    # references outside `paths` follow the swapped profile too
+    assert colab.data.ffpp.splits_dir == "/content/drive/MyDrive/dfdet/cache/ffpp_splits"
+    assert colab.seed == 2

@@ -2,7 +2,10 @@
 # Everything under ./data and ./outputs is git-ignored.
 paths:
   raw_root: ${oc.env:DFDET_RAW_ROOT,./data/raw}                  # downloaded videos (never committed)
+  ffpp_root: ${oc.env:DFDET_FFPP_ROOT,${paths.raw_root}/FaceForensics++}  # FF++ incl. DFD
+  celebdf_root: ${oc.env:DFDET_CELEBDF_ROOT,${paths.raw_root}/Celeb-DF-v2}
+  cache_root: ${oc.env:DFDET_CACHE_ROOT,./data/cache}            # e.g. fetched FF++ split JSONs
   crops_store: ${oc.env:DFDET_CROPS_STORE,./data/crops}          # persistent crop store
   crops_work: ${oc.env:DFDET_CROPS_WORK,./data/crops}            # fast working copy read during training
-  manifests_root: ${oc.env:DFDET_MANIFESTS_ROOT,./data/manifests}
   output_root: ${oc.env:DFDET_OUTPUT_ROOT,./outputs}             # checkpoints, results JSON, figures
+  manifests_root: ${oc.env:DFDET_MANIFESTS_ROOT,${paths.output_root}/manifests}

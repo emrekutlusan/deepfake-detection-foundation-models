@@ -1,0 +1,15 @@
+# Manifest building. Dataset roots are machine-specific and live under `paths`.
+defaults:
+  - base
+
+data:
+  ffpp:
+    compression: c23
+    splits_dir: ${paths.cache_root}/ffpp_splits
+    fetch_splits: true                    # fetch official split JSONs if not cached
+    expected_videos: {train: 720, val: 140, test: 140}   # per class / per method (360/70/70 pairs)
+  dfd:
+    compression: c23
+  celebdf_v2:
+    list_file: ${paths.celebdf_root}/List_of_testing_videos.txt
+    expected_test_videos: 518

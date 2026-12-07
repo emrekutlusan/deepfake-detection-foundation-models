@@ -3,7 +3,10 @@
 # crops, because reading many files straight from Drive is slow.
 paths:
   raw_root: ${oc.env:DFDET_RAW_ROOT,/content/raw}
+  ffpp_root: ${oc.env:DFDET_FFPP_ROOT,${paths.raw_root}/FaceForensics++}
+  celebdf_root: ${oc.env:DFDET_CELEBDF_ROOT,${paths.raw_root}/Celeb-DF-v2}
+  cache_root: ${oc.env:DFDET_CACHE_ROOT,/content/drive/MyDrive/dfdet/cache}
   crops_store: ${oc.env:DFDET_CROPS_STORE,/content/drive/MyDrive/dfdet/crops}
   crops_work: ${oc.env:DFDET_CROPS_WORK,/content/crops}
-  manifests_root: ${oc.env:DFDET_MANIFESTS_ROOT,/content/drive/MyDrive/dfdet/manifests}
   output_root: ${oc.env:DFDET_OUTPUT_ROOT,/content/drive/MyDrive/dfdet/outputs}
+  manifests_root: ${oc.env:DFDET_MANIFESTS_ROOT,${paths.output_root}/manifests}

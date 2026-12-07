@@ -116,3 +116,7 @@ If you use this code, please also cite the datasets and methods it builds on:
 
 Code: [MIT](LICENSE). The MIT licence covers this code only. The datasets and pretrained
 weights (DINOv2, insightface detector models) keep their own licences.
+
+---
+
+Developed with Claude Code as a coding assistant. Research design, experimental protocol and analysis are my own.

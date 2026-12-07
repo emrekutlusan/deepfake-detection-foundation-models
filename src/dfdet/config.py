@@ -70,6 +70,7 @@ def load_config(
     overrides: Sequence[str] | None = None,
     configs_root: str | Path | None = None,
     resolve: bool = True,
+    paths_profile: str | None = None,
 ) -> DictConfig:
     """Load a composed config.
 
@@ -79,9 +80,16 @@ def load_config(
         configs_root: Directory that ``defaults`` entries are relative to.
         resolve: Resolve interpolations now, so a missing env var fails at load time
             rather than halfway through a Colab run.
+        paths_profile: e.g. ``"colab"``: merge ``paths/<profile>.yaml`` over whatever paths
+            the config composed, *before* resolving, so every ``${paths.*}`` reference
+            (also outside ``paths``) points at the chosen machine.
     """
     root = Path(configs_root) if configs_root is not None else default_configs_root()
     cfg = _load_recursive(Path(path), root, stack=())
+    if paths_profile:
+        profile = _load_recursive(_resolve_default(f"paths/{paths_profile}", root), root, ())
+        cfg.pop("paths", None)  # replace, don't mix keys from two machines
+        cfg = OmegaConf.merge(cfg, profile)
     if overrides:
         cfg = OmegaConf.merge(cfg, OmegaConf.from_dotlist(list(overrides)))
     if resolve:
