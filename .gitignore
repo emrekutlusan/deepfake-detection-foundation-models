@@ -221,3 +221,47 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------------------
+# Project-specific: dataset licences (FF++, DFD, Celeb-DF) are non-commercial
+# research only. Never commit data, derived frames/crops, download scripts or links.
+# ---------------------------------------------------------------------------
+data/
+outputs/
+/raw/
+/crops/
+wandb/
+
+# media and derived data
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.jpg
+*.jpeg
+*.png
+*.npz
+*.npy
+*.zip
+*.tar
+*.tar.gz
+*.h5
+
+# dataset download scripts (obtain via the official access forms)
+*download*.py
+*download*.sh
+
+# model weights / checkpoints
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# run markers and local logs
+*.done
+*.log
+
+# figures for the README are the only images allowed (must contain no dataset faces)
+!docs/figures/*.png
+!docs/figures/*.svg

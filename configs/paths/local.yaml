@@ -1,0 +1,8 @@
+# Local machine. Every path can be overridden with an environment variable.
+# Everything under ./data and ./outputs is git-ignored.
+paths:
+  raw_root: ${oc.env:DFDET_RAW_ROOT,./data/raw}                  # downloaded videos (never committed)
+  crops_store: ${oc.env:DFDET_CROPS_STORE,./data/crops}          # persistent crop store
+  crops_work: ${oc.env:DFDET_CROPS_WORK,./data/crops}            # fast working copy read during training
+  manifests_root: ${oc.env:DFDET_MANIFESTS_ROOT,./data/manifests}
+  output_root: ${oc.env:DFDET_OUTPUT_ROOT,./outputs}             # checkpoints, results JSON, figures

@@ -1,0 +1,9 @@
+# Google Colab. Raw videos live on the ephemeral /content disk; only crops, manifests
+# and outputs persist on Drive (15 GB free tier). Training reads a /content copy of the
+# crops, because reading many files straight from Drive is slow.
+paths:
+  raw_root: ${oc.env:DFDET_RAW_ROOT,/content/raw}
+  crops_store: ${oc.env:DFDET_CROPS_STORE,/content/drive/MyDrive/dfdet/crops}
+  crops_work: ${oc.env:DFDET_CROPS_WORK,/content/crops}
+  manifests_root: ${oc.env:DFDET_MANIFESTS_ROOT,/content/drive/MyDrive/dfdet/manifests}
+  output_root: ${oc.env:DFDET_OUTPUT_ROOT,/content/drive/MyDrive/dfdet/outputs}

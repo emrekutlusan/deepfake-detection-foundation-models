@@ -1,0 +1,9 @@
+# Root config. Experiment configs list this (or a paths/* file) in their `defaults`.
+defaults:
+  - paths/local
+
+project: dfdet
+seed: 0
+
+tracking:
+  wandb: false        # local JSON/CSV is the source of truth; W&B is opt-in
